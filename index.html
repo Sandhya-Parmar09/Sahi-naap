@@ -608,6 +608,15 @@ function say(key, force){
   try{ speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
 }
 
+// True while the voice prompt plays, plus a short tail. The 12 s cap stops a browser that
+// never clears "speaking" from switching off talk detection.
+let lastHeardSpeaking = 0;
+function appIsSpeaking(){
+  const now = Date.now();
+  if(speechSynthesis.speaking && now - lastSpeakAt < 12000) lastHeardSpeaking = now;
+  return now - lastHeardSpeaking < 600;
+}
+
 /* ===================== microphone ===================== */
 let audioCtx = null, analyser = null, micData = null;
 async function initMic(){
@@ -754,7 +763,7 @@ function startPhase(kind, n){
   tick = setInterval(() => { phase.left--; renderTimer(); if(phase.left <= 0) endPhase(false); }, 1000);
 }
 function updatePhase(dt){
-  const quiet = micRms() < T.talkRms;
+  const quiet = appIsSpeaking() || micRms() < T.talkRms;   // ignore the app's own voice
   setChk("#t-posture", current.visible && current.legs && current.arm);
   setChk("#t-still", current.visible && current.still);
   setChk("#t-quiet", quiet);
