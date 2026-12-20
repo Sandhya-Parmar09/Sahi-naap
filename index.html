@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sahi Naap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+
+  :root{--bar:#0a5c43;--primary:#0b6e4f;--primary-d:#095c42;--ink:#1b2b26;--mut:#5c6b66;
+        --bg:#eef2f0;--card:#ffffff;--line:#d7e0dc;--ok:#147a49;--bad:#b3341f;--warn:#8a5a12}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{background:var(--bg);color:var(--ink);line-height:1.45;
+    font-family:'Public Sans','Noto Sans',system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  #app{max-width:860px;margin:0 auto;background:var(--card);min-height:100vh;
+    border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  .appbar{background:var(--bar);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px}
+  .appbar .mark{width:42px;height:42px;border:2px solid rgba(255,255,255,.85);border-radius:8px;
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .appbar .mark svg{width:24px;height:24px;color:#fff}
+  .appbar .bt{flex:1;min-width:0}
+  .appbar h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+  .appbar p{margin:1px 0 0;font-size:12px;color:rgba(255,255,255,.85)}
+  .lang{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:7px 10px;flex:0 0 auto}
+  .lang svg{width:15px;height:15px;color:#fff}
+  .lang select{appearance:none;background:transparent;border:0;color:#fff;font:inherit;font-size:14px;font-weight:600;outline:none}
+  .lang select option{color:#111}
+  .demobar{margin:0;background:#fff4e2;border-bottom:1px solid #eacb94;color:var(--warn);
+    font-size:12.5px;font-weight:600;text-align:center;padding:8px 16px}
+  .steps{display:flex;border-bottom:1px solid var(--line);background:#f7faf9}
+  .steps .st{flex:1;text-align:center;font-size:12.5px;color:var(--mut);padding:12px 4px;border-bottom:3px solid transparent}
+  .steps .st.on{color:var(--primary);font-weight:700;border-bottom-color:var(--primary)}
+  .steps .st.done{color:var(--ink)}
+  .steps .bar{display:none}
+  .wrap{padding:20px;display:flex;flex-direction:column;gap:18px}
+  .stage{display:flex;flex-direction:column;gap:16px}
+  h2{margin:0;font-size:22px;font-weight:800}
+  .ptitle{font-size:27px;font-weight:800;margin:0;line-height:1.15}
+  .intro-p{font-size:15px;color:var(--ink);margin:0}
+  .bullets{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px}
+  .bullets li{display:flex;gap:10px;padding:13px 14px;border-top:1px solid var(--line);font-size:15px}
+  .bullets li:first-child{border-top:0}
+  .bullets .mk{color:var(--primary);font-weight:800;flex:0 0 auto}
+  .stepsbox{border:1px solid var(--line);border-radius:8px}
+  .stepsbox .s{display:flex;gap:12px;padding:12px 14px;border-top:1px solid var(--line);font-size:15px;align-items:flex-start}
+  .stepsbox .s:first-child{border-top:0}
+  .stepsbox .n{flex:0 0 auto;width:24px;height:24px;border-radius:6px;background:var(--primary);color:#fff;
+    font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  button{font:inherit;border:0;border-radius:8px;padding:14px 16px;font-size:16px;font-weight:700;width:100%;
+    cursor:pointer;background:var(--primary);color:#fff}
+  button:hover{background:var(--primary-d)}
+  button.sec{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+  button:disabled{background:#c3d2cc;color:#fff;cursor:not-allowed;border:0}
+  .note{font-size:12.5px;color:var(--mut);margin:0}
+  .tags{display:flex;flex-wrap:wrap;gap:8px}
+  .tags span{font-size:12.5px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:5px 9px;background:#f7faf9}
+  .camwrap{position:relative;width:100%;aspect-ratio:3/4;max-height:52vh;background:#0c1a16;
+    border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  video,canvas.ovl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #video,#ovl{transform:scaleX(-1)}
+  .cambadge{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.6);
+    color:#fff;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:4px;z-index:2;text-transform:uppercase;letter-spacing:.6px}
+  .livedot{width:8px;height:8px;border-radius:50%;background:#35d6a2}
+  .checks{display:flex;flex-direction:column;gap:10px}
+  .chk{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--line);
+    border-radius:6px;padding:12px 14px;font-size:15.5px}
+  .chk .ring{width:22px;height:22px;border-radius:4px;border:2px solid var(--mut);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .chk .ring svg{width:13px;height:13px;opacity:0}
+  .chk.ok{border-left-color:var(--ok);background:#f1f8f3}
+  .chk.ok .ring{background:var(--ok);border-color:var(--ok)}
+  .chk.ok .ring svg{opacity:1}
+  .chk.bad{border-left-color:var(--bad)}
+  .chk.bad .ring{border-color:var(--bad)}
+  .coach{background:#eef5f1;border:1px solid var(--line);border-left:4px solid var(--primary);
+    border-radius:6px;padding:13px 15px;font-size:16px;min-height:50px;display:flex;align-items:center}
+  .ringwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .ringwrap svg{width:150px;height:150px;transform:rotate(-90deg)}
+  .ringwrap .track{fill:none;stroke:var(--line);stroke-width:10}
+  .ringwrap .prog{fill:none;stroke:var(--primary);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+  .ringwrap .tnum{position:absolute;font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+  .ringbox{position:relative;display:flex;align-items:center;justify-content:center}
+  label{display:block;font-size:12.5px;color:var(--mut);margin:0 0 5px}
+  input[type=number]{width:100%;font:inherit;font-size:20px;font-weight:700;padding:11px;border:1px solid var(--line);
+    border-radius:6px;background:#fff;color:var(--ink);text-align:center}
+  .card{border:1px solid var(--line);border-radius:8px;padding:14px}
+  .rcard h3{margin:0 0 10px;font-size:15px;color:var(--primary)}
+  .rcard .scanbtn{margin-top:10px}
+  .row{display:flex;gap:10px}
+  table{width:100%;border-collapse:collapse;font-size:15px;border:1px solid var(--line)}
+  th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#f1f5f3;color:var(--mut);font-weight:700;font-size:12.5px}
+  .tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:4px;white-space:nowrap}
+  .tag.ok{background:#e4f3ea;color:#0d6a3f}
+  .tag.bad{background:#f7e4df;color:#9a2c17}
+  .why{display:block;color:var(--mut);font-size:12px;margin-top:4px}
+  .avg{border:1px solid var(--line);border-top:4px solid var(--primary);border-radius:8px;padding:16px;text-align:center}
+  .avg .n{font-size:34px;font-weight:800}
+  .hide{display:none!important}
+  .modal{position:fixed;inset:0;background:rgba(12,22,18,.92);display:flex;flex-direction:column;z-index:50;
+    padding:16px;gap:12px;max-width:520px;margin:0 auto}
+  .modal .cambox{position:relative;flex:1;border-radius:8px;overflow:hidden;background:#000}
+  #scanvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .guide{position:absolute;left:10%;right:10%;top:30%;height:40%;border:3px solid #35d6a2;border-radius:8px;box-shadow:0 0 0 2000px rgba(0,0,0,.4)}
+  .scanmsg{color:#fff;text-align:center;font-size:15px;min-height:22px}
+  @media(min-width:800px){
+    .wrap.twocol{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+    .wrap.twocol .camwrap{max-height:none}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0ea593"/><stop offset="1" stop-color="#23c4a6"/></linearGradient>
+</defs></svg>
+
+<div id="app">
+  <div class="appbar">
+    <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-9.2-8.3C1.2 8.5 2.6 5 6 5c2 0 3.2 1.2 4 2.3C10.8 6.2 12 5 14 5c3.4 0 4.8 3.5 3.2 6.7"/><polyline points="13 13 15 13 16.5 10.5 18.5 15 20 13 22 13"/></svg></div>
+    <div class="bt">
+      <h1>Sahi Naap</h1>
+      <p data-i18n="tagline"></p>
+    </div>
+    <div class="lang">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+      <select id="lang" aria-label="Language"></select>
+    </div>
+  </div>
+  <div class="demobar hide" id="demobar" data-i18n="demo"></div>
+  <div class="steps" id="stepper">
+    <div class="st" data-step="setup"><span data-i18n="stepSetup"></span></div>
+    <div class="st" data-step="rest"><span data-i18n="stepRest"></span></div>
+    <div class="st" data-step="read"><span data-i18n="stepRead"></span></div>
+    <div class="st" data-step="done"><span data-i18n="stepDone"></span></div>
+  </div>
+
+  <div class="wrap">
+    <!-- INTRO -->
+    <section class="stage" id="s-intro">
+      <h2 class="ptitle" data-i18n="heroH"></h2>
+      <p class="intro-p" data-i18n="intro"></p>
+      <ul class="bullets">
+        <li><span class="mk">&#9656;</span><span data-i18n="bull1"></span></li>
+        <li><span class="mk">&#9656;</span><span data-i18n="bull2"></span></li>
+        <li><span class="mk">&#9656;</span><span data-i18n="bull3"></span></li>
+      </ul>
+      <div class="stepsbox">
+        <div class="s"><span class="n">1</span><span data-i18n="s1"></span></div>
+        <div class="s"><span class="n">2</span><span data-i18n="s2"></span></div>
+        <div class="s"><span class="n">3</span><span data-i18n="s3"></span></div>
+        <div class="s"><span class="n">4</span><span data-i18n="s4"></span></div>
+      </div>
+      <button id="btn-go" data-i18n="start"></button>
+      <p class="note" data-i18n="allow"></p>
+      <div class="tags">
+        <span data-i18n="featPrivate"></span>
+        <span data-i18n="featOffline"></span>
+        <span data-i18n="featLang"></span>
+        <span data-i18n="featDevice"></span>
+      </div>
+    </section>
+
+    <!-- shared camera -->
+    <div class="camwrap hide" id="camwrap">
+      <video id="video" playsinline muted></video>
+      <canvas class="ovl" id="ovl"></canvas>
+      <div class="cambadge"><span class="livedot"></span>Live</div>
+    </div>
+
+    <!-- SETUP -->
+    <section class="stage hide" id="s-setup">
+      <div class="checks">
+        <div class="chk" id="c-visible"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5"><path d="M5 13l4 4L19 7"/></svg></span><span data-i18n="cFrame"></span></div>
+        <div class="chk" id="c-legs"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5"><path d="M5 13l4 4L19 7"/></svg></span><span data-i18n="cLegs"></span></div>
+        <div class="chk" id="c-arm"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5"><path d="M5 13l4 4L19 7"/></svg></span><span data-i18n="cArm"></span></div>
+        <div class="chk" id="c-still"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5"><path d="M5 13l4 4L19 7"/></svg></span><span data-i18n="cStill"></span></div>
+      </div>
+      <div class="coach" id="coach"></div>
+      <button id="btn-start" disabled data-i18n="begin"></button>
+      <p class="note" data-i18n="beginNote"></p>
+    </section>
+
+    <!-- TIMED PHASES -->
+    <section class="stage hide" id="s-timer">
+      <h2 id="t-title"></h2>
+      <div class="ringwrap"><div class="ringbox">
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="prog" id="t-ring" cx="60" cy="60" r="54" stroke-dasharray="339.292" stroke-dashoffset="0"/></svg>
+        <div class="tnum" id="t-timer">0:00</div>
+      </div></div>
+      <div class="coach" id="t-instr"></div>
+      <div class="checks">
+        <div class="chk" id="t-posture"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5"><path d="M5 13l4 4L19 7"/></svg></span><span data-i18n="lPosture"></span></div>
+        <div class="chk" id="t-still"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5"><path d="M5 13l4 4L19 7"/></svg></span><span data-i18n="lStill"></span></div>
+        <div class="chk" id="t-quiet"><span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5"><path d="M5 13l4 4L19 7"/></svg></span><span data-i18n="lQuiet"></span></div>
+      </div>
+      <button class="sec" id="t-skip"></button>
+    </section>
+
+    <!-- ENTER READINGS -->
+    <section class="stage hide" id="s-enter">
+      <h2 data-i18n="enterTitle"></h2>
+      <p class="note" data-i18n="enterNote"></p>
+      <div class="card rcard">
+        <h3 id="r1-title"></h3>
+        <div class="row">
+          <div style="flex:1"><label data-i18n="sys"></label><input id="in-sys1" type="number" inputmode="numeric" placeholder="120"></div>
+          <div style="flex:1"><label data-i18n="dia"></label><input id="in-dia1" type="number" inputmode="numeric" placeholder="80"></div>
+          <div style="flex:1"><label data-i18n="pul"></label><input id="in-pul1" type="number" inputmode="numeric" placeholder="72"></div>
+        </div>
+        <button class="sec scanbtn" id="btn-scan1" data-i18n="scan"></button>
+      </div>
+      <div class="card rcard">
+        <h3 id="r2-title"></h3>
+        <div class="row">
+          <div style="flex:1"><label data-i18n="sys"></label><input id="in-sys2" type="number" inputmode="numeric" placeholder="118"></div>
+          <div style="flex:1"><label data-i18n="dia"></label><input id="in-dia2" type="number" inputmode="numeric" placeholder="78"></div>
+          <div style="flex:1"><label data-i18n="pul"></label><input id="in-pul2" type="number" inputmode="numeric" placeholder="70"></div>
+        </div>
+        <button class="sec scanbtn" id="btn-scan2" data-i18n="scan"></button>
+      </div>
+      <button id="btn-save" data-i18n="showSummary"></button>
+    </section>
+
+    <!-- SUMMARY -->
+    <section class="stage hide" id="s-done">
+      <h2 data-i18n="summaryTitle"></h2>
+      <div class="avg" id="avg"></div>
+      <table id="log"><thead><tr><th>#</th><th data-i18n="thReading"></th><th data-i18n="thTech"></th></tr></thead><tbody></tbody></table>
+      <p class="note" id="done-note"></p>
+      <button class="sec" id="btn-again" data-i18n="newSession"></button>
+    </section>
+  </div>
+
+  <!-- SCAN MODAL -->
+  <div class="modal hide" id="scan-modal">
+    <p class="muted center" style="margin:0" data-i18n="scanHint"></p>
+    <div class="cambox"><video id="scanvid" playsinline muted></video><div class="guide"></div></div>
+    <div class="scanmsg" id="scanmsg"></div>
+    <div class="row">
+      <button id="btn-capture" data-i18n="capture"></button>
+      <button class="sec" id="btn-scan-close" data-i18n="close"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script type="module">
+import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+/* ===================== LANGUAGES =====================
+   All translations, including Hindi, are AI-written
+   drafts and have not been reviewed by fluent speakers.
+   Missing keys fall back to English, so nothing ever breaks. */
+const LANGS = [
+  { code:"en", label:"English",  voice:"en" },
+  { code:"hi", label:"हिन्दी",   voice:"hi" },
+  { code:"mr", label:"मराठी",    voice:"mr" },
+  { code:"bn", label:"বাংলা",    voice:"bn" },
+  { code:"ta", label:"தமிழ்",    voice:"ta" },
+  { code:"te", label:"తెలుగు",   voice:"te" },
+];
+const I18N = {
+  en:{
+    tagline:"Measure your home blood pressure the right way",
+    heroH:"Measure right, every time", heroP:"A coach that checks your technique before it trusts a reading.",
+    featPrivate:"Private", featOffline:"Works on your phone", featLang:"6 languages", featDevice:"On-device AI",
+    bull1:"Your monitor measures your blood pressure", bull2:"We check that your technique is correct", bull3:"Your doctor sees which readings are valid",
+    demo:"DEMO MODE · short timers for a quick demo (real: 5-min rest, 1-min wait)",
+    stepSetup:"Set up", stepRest:"Rest", stepRead:"Reading", stepDone:"Summary",
+    intro:"Your own BP monitor measures your blood pressure. Sahi Naap checks that you measure it correctly, and tells your doctor which readings can be trusted.",
+    s1:"Put the cuff on your bare upper arm.",
+    s2:"Prop the phone about 2 m away so it sees you from head to feet.",
+    s3:"Sit with your back supported and arm resting on a table.",
+    s4:"Follow the voice. Stay seated until both readings are done.",
+    start:"Start session", allow:"Please allow camera and microphone. Nothing is uploaded.",
+    cFrame:"You are in frame", cLegs:"Legs uncrossed, feet apart",
+    cArm:"Arm resting at heart level", cStill:"Sitting still",
+    begin:"Begin rest", beginNote:"The button turns on only when all four checks are green, and then it starts on its own.",
+    loading:"Loading the pose model…", sit:"Sit about 2 m back so your whole body is visible.",
+    back:"Move back so your head, arms and body are in frame.",
+    legsSeen:"Move the phone so your legs and feet are visible.",
+    legs:"Uncross your legs, feet flat and apart.",
+    armSeen:"Rest your arm where the camera can see it.",
+    arm:"Rest your arm on a table at heart level.",
+    still:"Hold still.", good:"Good — hold this position.", startingIn:"Good — hold still, starting in",
+    restReal:"Rest for 5 minutes", restDemo:"Rest (demo)",
+    restInstr:"Sit quietly. Do not talk or move. If you move or talk, the rest starts again.",
+    restRestart:"You moved or talked. The rest starts again.",
+    reading:"Reading", of2:"of 2", measuring:"measuring",
+    measureInstr:"Press START on your monitor now. Stay still and silent until it finishes.",
+    gapTitle:"Wait before reading 2",
+    gapInstr:"Reading done. Stay seated, cuff on. Note reading 1 on paper now. Next reading in one minute.",
+    lPosture:"Posture (legs, arm)", lStill:"Still", lQuiet:"Quiet (no talking)",
+    skipRest:"Skip rest (demo — reading will not pass)", skipMeasure:"Monitor finished",
+    skipGap:"Skip wait (demo — reading 2 will not pass)",
+    enterTitle:"Enter both readings", enterNote:"Type the numbers your monitor showed, or scan the screen.",
+    sys:"Systolic", dia:"Diastolic", pul:"Pulse", scan:"📷 Scan monitor", showSummary:"Show doctor summary",
+    summaryTitle:"Doctor summary", thReading:"Reading", thTech:"Technique",
+    avgLabel:"Average of readings taken correctly", noValid:"No reading was taken correctly.",
+    passed:"passed", notPassed:"not passed", newSession:"Start a new session",
+    doneCorrect:"{g} of {n} readings taken with correct technique.",
+    doneRestart:"Rest restarted {x} time(s) because of movement or talking.",
+    doneRetry:"Measure again following the voice for a reading your doctor can trust.",
+    vEnter:"All done. You can get up now and enter both readings.",
+    scanHint:"Point at the monitor; fit the numbers in the box", capture:"Capture & read", close:"Close",
+    rFrame:"out of frame", rLegsHid:"legs not visible", rLegsCross:"legs crossed",
+    rArmHid:"arm not visible", rArmHeart:"arm not at heart level", rMoved:"moved during reading",
+    rTalked:"talked during reading", rRest:"5-minute rest skipped", rGap:"no 1-minute gap",
+    rPosture:"posture problems during the reading",
+  },
+  hi:{
+    tagline:"घर पर ब्लड प्रेशर सही तरीके से नापें",
+    heroH:"हर बार सही नाप", heroP:"रीडिंग पर भरोसा करने से पहले आपका तरीका जाँचने वाला कोच।",
+    featPrivate:"निजी", featOffline:"आपके फ़ोन पर चलता है", featLang:"6 भाषाएँ", featDevice:"ऑन-डिवाइस एआई",
+    bull1:"आपका मॉनिटर ब्लड प्रेशर नापता है", bull2:"हम जाँचते हैं कि आपका तरीका सही है", bull3:"डॉक्टर देखते हैं कौन-सी रीडिंग सही है",
+    demo:"डेमो मोड · जल्दी डेमो के लिए छोटे टाइमर (असल: 5 मिनट आराम, 1 मिनट रुकना)",
+    stepSetup:"तैयारी", stepRest:"आराम", stepRead:"रीडिंग", stepDone:"सारांश",
+    intro:"आपका अपना बीपी मॉनिटर ब्लड प्रेशर नापता है। सही नाप यह जाँचता है कि आप सही तरीके से नाप रहे हैं, और डॉक्टर को बताता है कि कौन-सी रीडिंग भरोसेमंद है।",
+    s1:"कफ़ को नंगी बाँह पर लगाएँ।",
+    s2:"फ़ोन को करीब 2 मीटर दूर रखें ताकि सिर से पैर तक दिखे।",
+    s3:"पीठ टिकाकर बैठें और बाँह मेज़ पर रखें।",
+    s4:"आवाज़ का पालन करें। दोनों रीडिंग होने तक बैठे रहें।",
+    start:"सेशन शुरू करें", allow:"कृपया कैमरा और माइक की अनुमति दें। कुछ भी अपलोड नहीं होता।",
+    cFrame:"आप फ़्रेम में हैं", cLegs:"टाँगें बिना क्रॉस, पैर अलग",
+    cArm:"बाँह दिल की ऊँचाई पर टिकी", cStill:"स्थिर बैठे हैं",
+    begin:"आराम शुरू करें", beginNote:"चारों जाँच हरी होने पर ही बटन चालू होता है, और फिर अपने आप शुरू हो जाता है।",
+    loading:"पोज़ मॉडल लोड हो रहा है…", sit:"करीब 2 मीटर पीछे बैठें ताकि पूरा शरीर दिखे।",
+    back:"पीछे हटें ताकि सिर, बाँहें और शरीर फ़्रेम में आएँ।",
+    legsSeen:"फ़ोन ऐसे रखें कि आपकी टाँगें और पैर दिखें।",
+    legs:"टाँगें सीधी करें, दोनों पैर ज़मीन पर और अलग रखें।",
+    armSeen:"बाँह वहाँ रखें जहाँ कैमरा देख सके।",
+    arm:"बाँह को मेज़ पर दिल की ऊँचाई पर रखें।",
+    still:"स्थिर रहें।", good:"अच्छा — इसी तरह रुकें।", startingIn:"अच्छा — स्थिर रहें, शुरू हो रहा है",
+    restReal:"5 मिनट आराम करें", restDemo:"आराम (डेमो)",
+    restInstr:"शांत बैठें। न बोलें, न हिलें। हिलने या बोलने पर आराम फिर से शुरू होगा।",
+    restRestart:"आप हिले या बोले। आराम फिर से शुरू।",
+    reading:"रीडिंग", of2:"में से 2", measuring:"नाप रहे हैं",
+    measureInstr:"अब मॉनिटर का स्टार्ट बटन दबाएँ। खत्म होने तक स्थिर और चुप रहें।",
+    gapTitle:"रीडिंग 2 से पहले रुकें",
+    gapInstr:"रीडिंग हो गई। बैठे रहें, कफ़ लगा रहने दें। रीडिंग 1 कागज़ पर लिख लें। एक मिनट में अगली रीडिंग।",
+    lPosture:"मुद्रा (टाँग, बाँह)", lStill:"स्थिर", lQuiet:"शांत (कोई बात नहीं)",
+    skipRest:"आराम छोड़ें (डेमो — रीडिंग पास नहीं होगी)", skipMeasure:"मॉनिटर पूरा हुआ",
+    skipGap:"रुकना छोड़ें (डेमो — रीडिंग 2 पास नहीं होगी)",
+    enterTitle:"दोनों रीडिंग दर्ज करें", enterNote:"मॉनिटर पर दिखे नंबर लिखें, या स्क्रीन स्कैन करें।",
+    sys:"सिस्टोलिक", dia:"डायस्टोलिक", pul:"पल्स", scan:"📷 मॉनिटर स्कैन करें", showSummary:"डॉक्टर सारांश दिखाएँ",
+    summaryTitle:"डॉक्टर सारांश", thReading:"रीडिंग", thTech:"तरीका",
+    avgLabel:"सही तरीके से ली गई रीडिंग का औसत", noValid:"कोई रीडिंग सही तरीके से नहीं ली गई।",
+    passed:"सही", notPassed:"सही नहीं", newSession:"नया सेशन शुरू करें",
+    doneCorrect:"{n} में से {g} रीडिंग सही तरीके से ली गईं।",
+    doneRestart:"हिलने या बोलने से आराम {x} बार फिर शुरू हुआ।",
+    doneRetry:"भरोसेमंद रीडिंग के लिए आवाज़ का पालन करते हुए दोबारा नापें।",
+    vEnter:"हो गया। अब उठकर दोनों रीडिंग दर्ज करें।",
+    scanHint:"मॉनिटर की ओर करें; नंबरों को बॉक्स में रखें", capture:"कैप्चर और पढ़ें", close:"बंद करें",
+    rFrame:"फ़्रेम से बाहर", rLegsHid:"टाँगें नहीं दिखीं", rLegsCross:"टाँगें क्रॉस थीं",
+    rArmHid:"बाँह नहीं दिखी", rArmHeart:"बाँह दिल की ऊँचाई पर नहीं", rMoved:"रीडिंग के दौरान हिले",
+    rTalked:"रीडिंग के दौरान बोले", rRest:"5 मिनट का आराम छोड़ा", rGap:"1 मिनट का अंतराल नहीं",
+    rPosture:"रीडिंग के दौरान मुद्रा की समस्या",
+  },
+  mr:{
+    demo:"डेमो मोड · जलद डेमोसाठी लहान टायमर (खरे: 5 मिनिटे विश्रांती, 1 मिनिट थांबा)",
+    tagline:"घरच्या घरी रक्तदाब योग्य पद्धतीने मोजा",
+    heroH:"प्रत्येक वेळी योग्य नाप", heroP:"रीडिंगवर विश्वास ठेवण्यापूर्वी तुमची पद्धत तपासणारा कोच.",
+    featPrivate:"खाजगी", featOffline:"तुमच्या फोनवर चालते", featLang:"6 भाषा", featDevice:"ऑन-डिव्हाइस एआय",
+    bull1:"तुमचा मॉनिटर रक्तदाब मोजतो", bull2:"तुमची पद्धत योग्य आहे का ते आम्ही तपासतो", bull3:"कोणती रीडिंग योग्य आहे ते डॉक्टर पाहतात",
+    stepSetup:"तयारी", stepRest:"विश्रांती", stepRead:"रीडिंग", stepDone:"सारांश",
+    intro:"तुमचा बीपी मॉनिटर रक्तदाब मोजतो. साही नाप तुम्ही तो योग्य पद्धतीने मोजता का ते तपासते आणि कोणती रीडिंग विश्वासार्ह आहे ते डॉक्टरांना सांगते.",
+    s1:"कफ उघड्या दंडावर लावा.",
+    s2:"फोन सुमारे 2 मीटर दूर ठेवा जेणेकरून डोक्यापासून पायापर्यंत दिसेल.",
+    s3:"पाठ टेकवून बसा आणि हात टेबलावर ठेवा.",
+    s4:"आवाजाचे अनुसरण करा. दोन्ही रीडिंग होईपर्यंत बसून राहा.",
+    start:"सेशन सुरू करा", allow:"कृपया कॅमेरा व मायक्रोफोनला परवानगी द्या. काहीही अपलोड होत नाही.",
+    cFrame:"तुम्ही फ्रेममध्ये आहात", cLegs:"पाय क्रॉस न करता, वेगळे",
+    cArm:"हात हृदयाच्या उंचीवर", cStill:"स्थिर बसलेले",
+    begin:"विश्रांती सुरू करा", beginNote:"चारही तपासण्या हिरव्या झाल्यावरच बटण सुरू होते, मग आपोआप सुरू होते.",
+    loading:"मॉडेल लोड होत आहे…", sit:"सुमारे 2 मीटर मागे बसा जेणेकरून संपूर्ण शरीर दिसेल.",
+    back:"मागे सरका जेणेकरून डोके, हात व शरीर फ्रेममध्ये येईल.",
+    legsSeen:"फोन असा ठेवा की तुमचे पाय दिसतील.",
+    legs:"पाय सरळ करा, दोन्ही पाय जमिनीवर व वेगळे.",
+    armSeen:"हात कॅमेऱ्याला दिसेल तिथे ठेवा.",
+    arm:"हात टेबलावर हृदयाच्या उंचीवर ठेवा.",
+    still:"स्थिर राहा.", good:"छान — असेच राहा.", startingIn:"छान — स्थिर राहा, सुरू होत आहे",
+    restReal:"5 मिनिटे विश्रांती घ्या", restDemo:"विश्रांती (डेमो)",
+    restInstr:"शांत बसा. बोलू नका, हलू नका. हललात किंवा बोललात तर विश्रांती पुन्हा सुरू होईल.",
+    restRestart:"तुम्ही हललात किंवा बोललात. विश्रांती पुन्हा सुरू.",
+    reading:"रीडिंग", of2:"पैकी 2", measuring:"मोजत आहे",
+    measureInstr:"आता मॉनिटरचे स्टार्ट बटण दाबा. पूर्ण होईपर्यंत स्थिर व शांत राहा.",
+    gapTitle:"रीडिंग 2 आधी थांबा",
+    gapInstr:"रीडिंग झाली. बसून राहा, कफ तसाच ठेवा. रीडिंग 1 कागदावर लिहा. एका मिनिटात पुढील रीडिंग.",
+    lPosture:"स्थिती (पाय, हात)", lStill:"स्थिर", lQuiet:"शांत (बोलणे नाही)",
+    skipRest:"विश्रांती वगळा (डेमो — रीडिंग पास होणार नाही)", skipMeasure:"मॉनिटर पूर्ण",
+    skipGap:"थांबणे वगळा (डेमो — रीडिंग 2 पास होणार नाही)",
+    enterTitle:"दोन्ही रीडिंग भरा", enterNote:"मॉनिटरवरील आकडे लिहा, किंवा स्क्रीन स्कॅन करा.",
+    sys:"सिस्टोलिक", dia:"डायस्टोलिक", pul:"नाडी", scan:"📷 मॉनिटर स्कॅन करा", showSummary:"डॉक्टर सारांश दाखवा",
+    summaryTitle:"डॉक्टर सारांश", thReading:"रीडिंग", thTech:"पद्धत",
+    avgLabel:"योग्य पद्धतीने घेतलेल्या रीडिंगची सरासरी", noValid:"कोणतीही रीडिंग योग्य पद्धतीने घेतली नाही.",
+    passed:"योग्य", notPassed:"योग्य नाही", newSession:"नवीन सेशन सुरू करा",
+    doneCorrect:"{n} पैकी {g} रीडिंग योग्य पद्धतीने घेतल्या.",
+    doneRestart:"हालचाल किंवा बोलण्यामुळे विश्रांती {x} वेळा पुन्हा सुरू झाली.",
+    doneRetry:"विश्वासार्ह रीडिंगसाठी आवाजाचे अनुसरण करत पुन्हा मोजा.",
+    vEnter:"झाले. आता उठून दोन्ही रीडिंग भरा.",
+    scanHint:"मॉनिटरकडे धरा; आकडे बॉक्समध्ये ठेवा", capture:"कॅप्चर करा", close:"बंद करा",
+    rFrame:"फ्रेमबाहेर", rLegsHid:"पाय दिसले नाहीत", rLegsCross:"पाय क्रॉस होते",
+    rArmHid:"हात दिसला नाही", rArmHeart:"हात हृदयाच्या उंचीवर नव्हता", rMoved:"रीडिंगदरम्यान हललात",
+    rTalked:"रीडिंगदरम्यान बोललात", rRest:"5 मिनिटांची विश्रांती वगळली", rGap:"1 मिनिटाचे अंतर नाही",
+    rPosture:"रीडिंगदरम्यान स्थितीची समस्या",
+  },
+  bn:{
+    demo:"ডেমো মোড · দ্রুত ডেমোর জন্য ছোট টাইমার (আসল: 5 মিনিট বিশ্রাম, 1 মিনিট অপেক্ষা)",
+    tagline:"বাড়িতে রক্তচাপ সঠিকভাবে মাপুন",
+    heroH:"প্রতিবার সঠিক মাপ", heroP:"রিডিং বিশ্বাস করার আগে আপনার পদ্ধতি পরীক্ষা করে এমন কোচ।",
+    featPrivate:"ব্যক্তিগত", featOffline:"আপনার ফোনে চলে", featLang:"6টি ভাষা", featDevice:"অন-ডিভাইস এআই",
+    bull1:"আপনার মনিটর রক্তচাপ মাপে", bull2:"আপনার পদ্ধতি সঠিক কিনা আমরা দেখি", bull3:"কোন রিডিং সঠিক তা ডাক্তার দেখেন",
+    stepSetup:"প্রস্তুতি", stepRest:"বিশ্রাম", stepRead:"রিডিং", stepDone:"সারসংক্ষেপ",
+    intro:"আপনার নিজের বিপি মনিটর রক্তচাপ মাপে। সাহি নাপ দেখে আপনি সঠিকভাবে মাপছেন কিনা, আর ডাক্তারকে জানায় কোন রিডিং নির্ভরযোগ্য।",
+    s1:"খালি উপরের বাহুতে কাফ পরুন।",
+    s2:"ফোন প্রায় 2 মিটার দূরে রাখুন যাতে মাথা থেকে পা দেখা যায়।",
+    s3:"পিঠ ঠেকিয়ে বসুন এবং হাত টেবিলে রাখুন।",
+    s4:"কণ্ঠস্বর অনুসরণ করুন। দুটি রিডিং শেষ না হওয়া পর্যন্ত বসে থাকুন।",
+    start:"সেশন শুরু করুন", allow:"অনুগ্রহ করে ক্যামেরা ও মাইক্রোফোন অনুমতি দিন। কিছুই আপলোড হয় না।",
+    cFrame:"আপনি ফ্রেমে আছেন", cLegs:"পা ক্রস ছাড়া, আলাদা",
+    cArm:"হাত হৃদয়ের উচ্চতায়", cStill:"স্থির বসে আছেন",
+    begin:"বিশ্রাম শুরু করুন", beginNote:"চারটি পরীক্ষা সবুজ হলে তবেই বোতাম চালু হয়, তারপর নিজে থেকেই শুরু হয়।",
+    loading:"মডেল লোড হচ্ছে…", sit:"প্রায় 2 মিটার পিছনে বসুন যাতে পুরো শরীর দেখা যায়।",
+    back:"পিছিয়ে যান যাতে মাথা, হাত ও শরীর ফ্রেমে আসে।",
+    legsSeen:"ফোন এমনভাবে রাখুন যাতে আপনার পা দেখা যায়।",
+    legs:"পা সোজা করুন, দুই পা মাটিতে ও আলাদা।",
+    armSeen:"হাত এমন জায়গায় রাখুন যেখানে ক্যামেরা দেখতে পায়।",
+    arm:"হাত টেবিলে হৃদয়ের উচ্চতায় রাখুন।",
+    still:"স্থির থাকুন।", good:"ভালো — এভাবেই থাকুন।", startingIn:"ভালো — স্থির থাকুন, শুরু হচ্ছে",
+    restReal:"5 মিনিট বিশ্রাম নিন", restDemo:"বিশ্রাম (ডেমো)",
+    restInstr:"চুপচাপ বসুন। কথা বলবেন না, নড়বেন না। নড়লে বা কথা বললে বিশ্রাম আবার শুরু হবে।",
+    restRestart:"আপনি নড়েছেন বা কথা বলেছেন। বিশ্রাম আবার শুরু।",
+    reading:"রিডিং", of2:"এর মধ্যে 2", measuring:"মাপা হচ্ছে",
+    measureInstr:"এখন মনিটরের স্টার্ট বোতাম টিপুন। শেষ না হওয়া পর্যন্ত স্থির ও নীরব থাকুন।",
+    gapTitle:"রিডিং 2 এর আগে অপেক্ষা করুন",
+    gapInstr:"রিডিং হয়েছে। বসে থাকুন, কাফ পরা থাকুক। রিডিং 1 কাগজে লিখুন। এক মিনিটে পরের রিডিং।",
+    lPosture:"ভঙ্গি (পা, হাত)", lStill:"স্থির", lQuiet:"নীরব (কথা নেই)",
+    skipRest:"বিশ্রাম বাদ দিন (ডেমো — রিডিং পাস হবে না)", skipMeasure:"মনিটর শেষ",
+    skipGap:"অপেক্ষা বাদ দিন (ডেমো — রিডিং 2 পাস হবে না)",
+    enterTitle:"দুটি রিডিং লিখুন", enterNote:"মনিটরে দেখানো সংখ্যা লিখুন, বা স্ক্রিন স্ক্যান করুন।",
+    sys:"সিস্টোলিক", dia:"ডায়াস্টোলিক", pul:"পালস", scan:"📷 মনিটর স্ক্যান করুন", showSummary:"ডাক্তার সারসংক্ষেপ দেখান",
+    summaryTitle:"ডাক্তার সারসংক্ষেপ", thReading:"রিডিং", thTech:"পদ্ধতি",
+    avgLabel:"সঠিকভাবে নেওয়া রিডিংয়ের গড়", noValid:"কোনো রিডিং সঠিকভাবে নেওয়া হয়নি।",
+    passed:"সঠিক", notPassed:"সঠিক নয়", newSession:"নতুন সেশন শুরু করুন",
+    doneCorrect:"{n} টির মধ্যে {g} টি রিডিং সঠিকভাবে নেওয়া হয়েছে।",
+    doneRestart:"নড়াচড়া বা কথার কারণে বিশ্রাম {x} বার আবার শুরু হয়েছে।",
+    doneRetry:"নির্ভরযোগ্য রিডিংয়ের জন্য কণ্ঠস্বর অনুসরণ করে আবার মাপুন।",
+    vEnter:"শেষ। এখন উঠে দুটি রিডিং লিখুন।",
+    scanHint:"মনিটরের দিকে ধরুন; সংখ্যাগুলো বক্সে রাখুন", capture:"ক্যাপচার করুন", close:"বন্ধ করুন",
+    rFrame:"ফ্রেমের বাইরে", rLegsHid:"পা দেখা যায়নি", rLegsCross:"পা ক্রস ছিল",
+    rArmHid:"হাত দেখা যায়নি", rArmHeart:"হাত হৃদয়ের উচ্চতায় ছিল না", rMoved:"রিডিংয়ের সময় নড়েছেন",
+    rTalked:"রিডিংয়ের সময় কথা বলেছেন", rRest:"5 মিনিটের বিশ্রাম বাদ", rGap:"1 মিনিটের বিরতি নেই",
+    rPosture:"রিডিংয়ের সময় ভঙ্গির সমস্যা",
+  },
+  ta:{
+    demo:"டெமோ பயன்முறை · விரைவு டெமோவுக்கு குறுகிய டைமர் (உண்மை: 5 நிமிட ஓய்வு, 1 நிமிட காத்திருப்பு)",
+    tagline:"வீட்டிலேயே இரத்த அழுத்தத்தை சரியாக அளவிடுங்கள்",
+    heroH:"ஒவ்வொரு முறையும் சரியான அளவீடு", heroP:"ரீடிங்கை நம்புவதற்கு முன் உங்கள் முறையை சரிபார்க்கும் பயிற்சியாளர்.",
+    featPrivate:"தனிப்பட்டது", featOffline:"உங்கள் தொலைபேசியில் இயங்கும்", featLang:"6 மொழிகள்", featDevice:"சாதனத்தில் AI",
+    bull1:"உங்கள் மானிட்டர் இரத்த அழுத்தத்தை அளவிடுகிறது", bull2:"உங்கள் முறை சரியானதா என்று சரிபார்க்கிறோம்", bull3:"எந்த ரீடிங் சரியானது என்பதை மருத்துவர் பார்க்கிறார்",
+    stepSetup:"அமைப்பு", stepRest:"ஓய்வு", stepRead:"ரீடிங்", stepDone:"சுருக்கம்",
+    intro:"உங்கள் பிபி மானிட்டர் இரத்த அழுத்தத்தை அளவிடுகிறது. சரியாக அளவிடுகிறீர்களா என்பதை சாகி நாப் சரிபார்த்து, எந்த ரீடிங் நம்பகமானது என்பதை மருத்துவரிடம் தெரிவிக்கிறது.",
+    s1:"வெற்று மேல் கையில் கஃப்பை அணியுங்கள்.",
+    s2:"தலை முதல் கால் வரை தெரியும்படி தொலைபேசியை சுமார் 2 மீ தொலைவில் வையுங்கள்.",
+    s3:"முதுகை சாய்த்து அமர்ந்து, கையை மேசையில் வையுங்கள்.",
+    s4:"குரலைப் பின்பற்றுங்கள். இரண்டு ரீடிங் முடியும் வரை அமர்ந்திருங்கள்.",
+    start:"அமர்வைத் தொடங்கு", allow:"கேமரா மற்றும் மைக்கை அனுமதிக்கவும். எதுவும் பதிவேற்றப்படாது.",
+    cFrame:"நீங்கள் சட்டகத்தில் உள்ளீர்கள்", cLegs:"கால்கள் குறுக்காமல், விலகி",
+    cArm:"கை இதய உயரத்தில்", cStill:"அசையாமல் அமர்ந்துள்ளீர்கள்",
+    begin:"ஓய்வைத் தொடங்கு", beginNote:"நான்கு சோதனைகளும் பச்சை ஆனால் மட்டுமே பொத்தான் இயங்கும், பின் தானே தொடங்கும்.",
+    loading:"மாதிரி ஏற்றப்படுகிறது…", sit:"முழு உடலும் தெரியும்படி சுமார் 2 மீ பின்னால் அமருங்கள்.",
+    back:"தலை, கைகள், உடல் சட்டகத்தில் வரும்படி பின்னால் நகருங்கள்.",
+    legsSeen:"உங்கள் கால்கள் தெரியும்படி தொலைபேசியை வையுங்கள்.",
+    legs:"கால்களை நேராக்கி, இரு கால்களையும் தரையில் விலக்கி வையுங்கள்.",
+    armSeen:"கேமரா பார்க்கும் இடத்தில் கையை வையுங்கள்.",
+    arm:"கையை மேசையில் இதய உயரத்தில் வையுங்கள்.",
+    still:"அசையாமல் இருங்கள்.", good:"நன்று — இப்படியே இருங்கள்.", startingIn:"நன்று — அசையாமல் இருங்கள், தொடங்குகிறது",
+    restReal:"5 நிமிடம் ஓய்வெடுங்கள்", restDemo:"ஓய்வு (டெமோ)",
+    restInstr:"அமைதியாக அமருங்கள். பேசவோ அசையவோ வேண்டாம். அசைந்தால் அல்லது பேசினால் ஓய்வு மீண்டும் தொடங்கும்.",
+    restRestart:"நீங்கள் அசைந்தீர்கள் அல்லது பேசினீர்கள். ஓய்வு மீண்டும் தொடங்குகிறது.",
+    reading:"ரீடிங்", of2:"இல் 2", measuring:"அளவிடுகிறது",
+    measureInstr:"இப்போது மானிட்டரின் start பொத்தானை அழுத்துங்கள். முடியும் வரை அசையாமல் அமைதியாக இருங்கள்.",
+    gapTitle:"ரீடிங் 2 க்கு முன் காத்திருங்கள்",
+    gapInstr:"ரீடிங் முடிந்தது. அமர்ந்திருங்கள், கஃப் இருக்கட்டும். ரீடிங் 1 ஐ காகிதத்தில் எழுதுங்கள். ஒரு நிமிடத்தில் அடுத்த ரீடிங்.",
+    lPosture:"தோரணை (கால், கை)", lStill:"அசைவில்லை", lQuiet:"அமைதி (பேச்சு இல்லை)",
+    skipRest:"ஓய்வை தவிர் (டெமோ — ரீடிங் தேராது)", skipMeasure:"மானிட்டர் முடிந்தது",
+    skipGap:"காத்திருப்பை தவிர் (டெமோ — ரீடிங் 2 தேராது)",
+    enterTitle:"இரு ரீடிங்குகளையும் உள்ளிடுங்கள்", enterNote:"மானிட்டரில் தெரிந்த எண்களை எழுதுங்கள், அல்லது திரையை ஸ்கேன் செய்யுங்கள்.",
+    sys:"சிஸ்டாலிக்", dia:"டயஸ்டாலிக்", pul:"துடிப்பு", scan:"📷 மானிட்டரை ஸ்கேன் செய்", showSummary:"மருத்துவர் சுருக்கம் காட்டு",
+    summaryTitle:"மருத்துவர் சுருக்கம்", thReading:"ரீடிங்", thTech:"முறை",
+    avgLabel:"சரியாக எடுத்த ரீடிங்குகளின் சராசரி", noValid:"எந்த ரீடிங்கும் சரியாக எடுக்கப்படவில்லை.",
+    passed:"சரி", notPassed:"சரியில்லை", newSession:"புதிய அமர்வைத் தொடங்கு",
+    doneCorrect:"{n} இல் {g} ரீடிங் சரியான முறையில் எடுக்கப்பட்டது.",
+    doneRestart:"அசைவு அல்லது பேச்சால் ஓய்வு {x} முறை மீண்டும் தொடங்கியது.",
+    doneRetry:"நம்பகமான ரீடிங்கிற்கு குரலைப் பின்பற்றி மீண்டும் அளவிடுங்கள்.",
+    vEnter:"முடிந்தது. இப்போது எழுந்து இரு ரீடிங்குகளையும் உள்ளிடுங்கள்.",
+    scanHint:"மானிட்டரை நோக்கி பிடியுங்கள்; எண்களை பெட்டிக்குள் வையுங்கள்", capture:"படம் எடுத்து படி", close:"மூடு",
+    rFrame:"சட்டகத்திற்கு வெளியே", rLegsHid:"கால்கள் தெரியவில்லை", rLegsCross:"கால்கள் குறுக்காக",
+    rArmHid:"கை தெரியவில்லை", rArmHeart:"கை இதய உயரத்தில் இல்லை", rMoved:"ரீடிங்கின்போது அசைந்தீர்கள்",
+    rTalked:"ரீடிங்கின்போது பேசினீர்கள்", rRest:"5 நிமிட ஓய்வு தவிர்க்கப்பட்டது", rGap:"1 நிமிட இடைவெளி இல்லை",
+    rPosture:"ரீடிங்கின்போது தோரணை சிக்கல்",
+  },
+  te:{
+    demo:"డెమో మోడ్ · త్వరిత డెమో కోసం చిన్న టైమర్లు (అసలు: 5 నిమిషాల విశ్రాంతి, 1 నిమిషం నిరీక్షణ)",
+    tagline:"ఇంట్లోనే రక్తపోటును సరైన పద్ధతిలో కొలవండి",
+    heroH:"ప్రతిసారీ సరైన కొలత", heroP:"రీడింగ్‌ను నమ్మే ముందు మీ పద్ధతిని తనిఖీ చేసే కోచ్.",
+    featPrivate:"ప్రైవేట్", featOffline:"మీ ఫోన్‌లో పనిచేస్తుంది", featLang:"6 భాషలు", featDevice:"ఆన్-డివైస్ AI",
+    bull1:"మీ మానిటర్ రక్తపోటును కొలుస్తుంది", bull2:"మీ పద్ధతి సరైనదా అని మేము తనిఖీ చేస్తాము", bull3:"ఏ రీడింగ్ సరైనదో డాక్టర్ చూస్తారు",
+    stepSetup:"ఏర్పాటు", stepRest:"విశ్రాంతి", stepRead:"రీడింగ్", stepDone:"సారాంశం",
+    intro:"మీ బీపీ మానిటర్ రక్తపోటును కొలుస్తుంది. మీరు సరిగా కొలుస్తున్నారా అని సాహి నాప్ తనిఖీ చేసి, ఏ రీడింగ్ నమ్మదగినదో డాక్టర్‌కు తెలియజేస్తుంది.",
+    s1:"కఫ్‌ను ఖాళీ పై చేతికి పెట్టండి.",
+    s2:"తల నుండి కాళ్ల వరకు కనిపించేలా ఫోన్‌ను సుమారు 2 మీ దూరంలో ఉంచండి.",
+    s3:"వీపు ఆనించి కూర్చుని, చేతిని టేబుల్‌పై ఉంచండి.",
+    s4:"వాయిస్‌ను అనుసరించండి. రెండు రీడింగ్‌లు పూర్తయ్యే వరకు కూర్చోండి.",
+    start:"సెషన్ ప్రారంభించండి", allow:"దయచేసి కెమెరా, మైక్‌కు అనుమతి ఇవ్వండి. ఏదీ అప్‌లోడ్ కాదు.",
+    cFrame:"మీరు ఫ్రేమ్‌లో ఉన్నారు", cLegs:"కాళ్లు క్రాస్ లేకుండా, విడిగా",
+    cArm:"చేయి గుండె ఎత్తులో", cStill:"కదలకుండా కూర్చున్నారు",
+    begin:"విశ్రాంతి ప్రారంభించండి", beginNote:"నాలుగు తనిఖీలు ఆకుపచ్చ అయితేనే బటన్ పనిచేస్తుంది, తర్వాత దానంతట అదే మొదలవుతుంది.",
+    loading:"మోడల్ లోడ్ అవుతోంది…", sit:"పూర్తి శరీరం కనిపించేలా సుమారు 2 మీ వెనక్కి కూర్చోండి.",
+    back:"తల, చేతులు, శరీరం ఫ్రేమ్‌లోకి వచ్చేలా వెనక్కి జరగండి.",
+    legsSeen:"మీ కాళ్లు కనిపించేలా ఫోన్‌ను ఉంచండి.",
+    legs:"కాళ్లు సరిచేసి, రెండు కాళ్లు నేలపై విడిగా ఉంచండి.",
+    armSeen:"కెమెరా చూడగలిగే చోట చేయి ఉంచండి.",
+    arm:"చేతిని టేబుల్‌పై గుండె ఎత్తులో ఉంచండి.",
+    still:"కదలకుండా ఉండండి.", good:"బాగుంది — ఇలాగే ఉండండి.", startingIn:"బాగుంది — కదలకుండా ఉండండి, మొదలవుతోంది",
+    restReal:"5 నిమిషాలు విశ్రాంతి తీసుకోండి", restDemo:"విశ్రాంతి (డెమో)",
+    restInstr:"నిశ్శబ్దంగా కూర్చోండి. మాట్లాడవద్దు, కదలవద్దు. కదిలితే లేదా మాట్లాడితే విశ్రాంతి మళ్లీ మొదలవుతుంది.",
+    restRestart:"మీరు కదిలారు లేదా మాట్లాడారు. విశ్రాంతి మళ్లీ మొదలవుతోంది.",
+    reading:"రీడింగ్", of2:"లో 2", measuring:"కొలుస్తోంది",
+    measureInstr:"ఇప్పుడు మానిటర్ start బటన్ నొక్కండి. పూర్తయ్యే వరకు కదలకుండా నిశ్శబ్దంగా ఉండండి.",
+    gapTitle:"రీడింగ్ 2 ముందు వేచి ఉండండి",
+    gapInstr:"రీడింగ్ అయింది. కూర్చోండి, కఫ్ అలాగే ఉంచండి. రీడింగ్ 1 ను కాగితంపై రాయండి. ఒక నిమిషంలో తదుపరి రీడింగ్.",
+    lPosture:"భంగిమ (కాళ్లు, చేయి)", lStill:"కదలిక లేదు", lQuiet:"నిశ్శబ్దం (మాట లేదు)",
+    skipRest:"విశ్రాంతి దాటవేయి (డెమో — రీడింగ్ పాస్ కాదు)", skipMeasure:"మానిటర్ పూర్తయింది",
+    skipGap:"వేచి ఉండటం దాటవేయి (డెమో — రీడింగ్ 2 పాస్ కాదు)",
+    enterTitle:"రెండు రీడింగ్‌లు నమోదు చేయండి", enterNote:"మానిటర్‌లో కనిపించిన సంఖ్యలు రాయండి, లేదా స్క్రీన్‌ను స్కాన్ చేయండి.",
+    sys:"సిస్టోలిక్", dia:"డయాస్టోలిక్", pul:"పల్స్", scan:"📷 మానిటర్ స్కాన్ చేయి", showSummary:"డాక్టర్ సారాంశం చూపించు",
+    summaryTitle:"డాక్టర్ సారాంశం", thReading:"రీడింగ్", thTech:"పద్ధతి",
+    avgLabel:"సరిగా తీసుకున్న రీడింగ్‌ల సగటు", noValid:"ఏ రీడింగ్ సరిగా తీసుకోలేదు.",
+    passed:"సరైనది", notPassed:"సరైనది కాదు", newSession:"కొత్త సెషన్ ప్రారంభించండి",
+    doneCorrect:"{n} లో {g} రీడింగ్‌లు సరైన పద్ధతిలో తీసుకున్నారు.",
+    doneRestart:"కదలిక లేదా మాట వల్ల విశ్రాంతి {x} సార్లు మళ్లీ మొదలైంది.",
+    doneRetry:"నమ్మదగిన రీడింగ్ కోసం వాయిస్ అనుసరిస్తూ మళ్లీ కొలవండి.",
+    vEnter:"అయిపోయింది. ఇప్పుడు లేచి రెండు రీడింగ్‌లు నమోదు చేయండి.",
+    scanHint:"మానిటర్ వైపు పట్టండి; సంఖ్యలను బాక్స్‌లో ఉంచండి", capture:"క్యాప్చర్ చేయి", close:"మూసివేయి",
+    rFrame:"ఫ్రేమ్ బయట", rLegsHid:"కాళ్లు కనిపించలేదు", rLegsCross:"కాళ్లు క్రాస్‌గా",
+    rArmHid:"చేయి కనిపించలేదు", rArmHeart:"చేయి గుండె ఎత్తులో లేదు", rMoved:"రీడింగ్ సమయంలో కదిలారు",
+    rTalked:"రీడింగ్ సమయంలో మాట్లాడారు", rRest:"5 నిమిషాల విశ్రాంతి దాటవేశారు", rGap:"1 నిమిషం విరామం లేదు",
+    rPosture:"రీడింగ్ సమయంలో భంగిమ సమస్య",
+  },
+};
+function t(k){ const L = I18N[lang] || {}; return (k in L) ? L[k] : (I18N.en[k] ?? k); }
+
+/* ===================== session timing ===================== */
+const DEMO = true;
+const DUR = DEMO ? { rest:15, measure:20, gap:15 } : { rest:300, measure:45, gap:60 };
+
+/* ===================== posture thresholds (tune on a phone) ===================== */
+const T = {
+  vis:0.5, legsRatio:0.55, armBand:0.20, stillEps:0.02, holdFrames:18, talkRms:0.08,
+  restBreakMs:3000, reasonMs:700, badLimitMs:1500, talkLimitMs:800,
+};
+
+const $ = s => document.querySelector(s);
+const RING_C = 2 * Math.PI * 54;   // circumference of the countdown ring
+const video = $("#video"), ovl = $("#ovl"), octx = ovl.getContext("2d");
+let pose = null, lastLm = null, moveAvg = 1, holdCount = 0;
+let current = { visible:false, legs:false, arm:false, still:false, legsSeen:false, armSeen:false };
+let stage = "intro", phase = null, tick = null, scanning = false;
+let restSkipped = false, gapSkipped = false, restRestarts = 0;
+let windows = [], readings = [], lastFrameT = performance.now();
+let lang = "en";
+try { lang = localStorage.getItem("sn_lang") || "en"; } catch(e){}
+if(!I18N[lang]) lang = "en";
+
+/* ===================== i18n apply ===================== */
+function applyI18n(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.getAttribute("data-i18n")); });
+  if(DEMO) $("#demobar").classList.remove("hide");
+  // dynamic bits that depend on current screen
+  $("#r1-title").textContent = `${t("reading")} 1`;
+  $("#r2-title").textContent = `${t("reading")} 2`;
+  if(stage === "setup") $("#coach").textContent = lastCoach || t("sit");
+  if(["rest","measure","gap"].includes(stage)) setPhaseTexts();
+  if(stage === "done") finish();
+  setStepper();
+}
+
+/* ===================== voice ===================== */
+let voices = [];
+function loadVoices(){ voices = speechSynthesis.getVoices(); }
+loadVoices(); speechSynthesis.onvoiceschanged = loadVoices;
+let lastSpoken = "", lastSpeakAt = 0;
+function say(key, force){
+  const now = Date.now();
+  if(!force && key === lastSpoken && now - lastSpeakAt < 4000) return;
+  lastSpoken = key; lastSpeakAt = now;
+  const v = voices.find(vo => vo.lang && vo.lang.toLowerCase().startsWith(lang));
+  const u = new SpeechSynthesisUtterance();
+  if(v){ u.text = t(key); u.voice = v; u.lang = v.lang; }
+  else { u.text = I18N.en[key] ?? t(key); u.lang = "en-IN";           // no voice for this language → English audio
+         const en = voices.find(vo => vo.lang && vo.lang.toLowerCase().startsWith("en")); if(en) u.voice = en; }
+  u.rate = .98;
+  try{ speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+}
+
+/* ===================== microphone ===================== */
+let audioCtx = null, analyser = null, micData = null;
+async function initMic(){
+  try{
+    const s = await navigator.mediaDevices.getUserMedia({ audio:true });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    await audioCtx.resume();
+    const src = audioCtx.createMediaStreamSource(s);
+    analyser = audioCtx.createAnalyser(); analyser.fftSize = 512;
+    micData = new Uint8Array(analyser.fftSize); src.connect(analyser);
+  }catch(e){}
+}
+function micRms(){
+  if(!analyser) return 0;
+  analyser.getByteTimeDomainData(micData);
+  let sum = 0; for(const v of micData){ const x = (v-128)/128; sum += x*x; }
+  return Math.sqrt(sum / micData.length);
+}
+
+/* ===================== camera + pose ===================== */
+let frontStream = null;
+async function startFrontCamera(){
+  frontStream = await navigator.mediaDevices.getUserMedia({
+    video:{ facingMode:"user", width:{ideal:640}, height:{ideal:480} }, audio:false });
+  video.srcObject = frontStream; await video.play();
+  ovl.width = video.videoWidth; ovl.height = video.videoHeight;
+}
+async function init(){
+  await initMic();
+  await startFrontCamera();
+  $("#coach").textContent = t("loading");
+  const files = await FilesetResolver.forVisionTasks(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  pose = await PoseLandmarker.createFromOptions(files, {
+    baseOptions:{ modelAssetPath:
+      "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+      delegate:"GPU" },
+    runningMode:"VIDEO", numPoses:1 });
+  $("#coach").textContent = t("sit");
+  loop();
+}
+function dist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
+
+function evaluate(lm){
+  const L = i => lm[i];
+  const vok = [11,12,23,24].every(i => (L(i).visibility ?? 1) > T.vis);
+  if(!vok) return { visible:false, legs:false, arm:false, still:false, legsSeen:false, armSeen:false };
+  const hipGap = Math.abs(L(23).x - L(24).x) || 0.0001;
+  const ankGap = Math.abs(L(27).x - L(28).x);
+  const legsSeen = (L(27).visibility ?? 1) > T.vis && (L(28).visibility ?? 1) > T.vis;
+  const legs = legsSeen && (ankGap >= T.legsRatio * hipGap);
+  const shoulderY = (L(11).y + L(12).y) / 2;
+  const hipY = (L(23).y + L(24).y) / 2;
+  const heartY = (shoulderY + hipY) / 2;
+  const w15 = (L(15).visibility ?? 1) > T.vis, w16 = (L(16).visibility ?? 1) > T.vis;
+  const armSeen = w15 || w16;
+  let wristY = 1;
+  if(w15) wristY = Math.min(wristY, L(15).y);
+  if(w16) wristY = Math.min(wristY, L(16).y);
+  const arm = armSeen && wristY > shoulderY - 0.03 && wristY < heartY + T.armBand;
+  let still = true;
+  if(lastLm){
+    let s = 0; const core = [0,11,12,15,16,23,24];
+    for(const i of core) s += dist(L(i), lastLm[i]);
+    moveAvg = moveAvg*0.6 + (s/core.length)*0.4;
+    still = moveAvg < T.stillEps;
+  }
+  lastLm = lm.map(p => ({ x:p.x, y:p.y }));
+  return { visible:true, legs, arm, still, legsSeen, armSeen };
+}
+function draw(lm){
+  octx.clearRect(0,0,ovl.width,ovl.height);
+  if(!lm) return;
+  octx.fillStyle = "#2fe0c2";
+  for(const p of lm){ octx.beginPath(); octx.arc(p.x*ovl.width, p.y*ovl.height, 4, 0, 7); octx.fill(); }
+}
+function setChk(id, ok){ const el = $(id); el.classList.toggle("ok", ok); el.classList.toggle("bad", !ok); }
+
+function loop(){
+  const now = performance.now();
+  const dt = Math.min(200, now - lastFrameT); lastFrameT = now;
+  if(pose && !scanning && video.readyState >= 2){
+    try{
+      const res = pose.detectForVideo(video, now);
+      const lm = res.landmarks && res.landmarks[0];
+      draw(lm);
+      current = lm ? evaluate(lm) : { visible:false, legs:false, arm:false, still:false, legsSeen:false, armSeen:false };
+      if(stage === "setup") updateSetup();
+      else if(stage === "rest" || stage === "measure" || stage === "gap") updatePhase(dt);
+    }catch(e){}
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ===================== SETUP ===================== */
+let lastCoach = "";
+function coachKey(c){
+  if(!c.visible) return "back";
+  if(!c.legsSeen) return "legsSeen";
+  if(!c.legs) return "legs";
+  if(!c.armSeen) return "armSeen";
+  if(!c.arm) return "arm";
+  if(!c.still) return "still";
+  return "good";
+}
+function updateSetup(){
+  setChk("#c-visible", current.visible); setChk("#c-legs", current.legs);
+  setChk("#c-arm", current.arm);         setChk("#c-still", current.still);
+  const all = current.visible && current.legs && current.arm && current.still;
+  holdCount = all ? holdCount + 1 : 0;
+  const key = coachKey(current);
+  if(all){
+    const left = Math.max(0, Math.ceil((T.holdFrames - holdCount) / 12));
+    lastCoach = left > 0 ? `${t("startingIn")} ${left}…` : t("good");
+    say("good");
+  } else {
+    lastCoach = t(key); say(key);
+  }
+  $("#coach").textContent = lastCoach;
+  $("#btn-start").disabled = !all;
+  if(holdCount >= T.holdFrames) startPhase("rest", 0);
+}
+
+/* ===================== TIMED PHASES ===================== */
+function fmt(s){ return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }
+function setRing(){ $("#t-ring").setAttribute("stroke-dashoffset", String(RING_C * (1 - Math.max(0,phase.left)/phase.total))); }
+function renderTimer(){ $("#t-timer").textContent = fmt(Math.max(0, phase.left)); setRing(); }
+function setPhaseTexts(){
+  if(!phase) return;
+  const k = phase.kind, n = phase.n;
+  $("#t-title").textContent =
+    k === "rest" ? (DEMO ? t("restDemo") : t("restReal"))
+  : k === "measure" ? `${t("reading")} ${n} ${t("of2")} — ${t("measuring")}`
+  : t("gapTitle");
+  $("#t-instr").textContent = k === "rest" ? t("restInstr") : k === "measure" ? t("measureInstr") : t("gapInstr");
+  $("#t-skip").textContent = k === "rest" ? t("skipRest") : k === "measure" ? t("skipMeasure") : t("skipGap");
+}
+function startPhase(kind, n){
+  stage = kind;
+  phase = { kind, n, left:DUR[kind], total:DUR[kind], contBad:0, ms:{} };
+  setPhaseTexts(); show("s-timer"); renderTimer(); setStepper();
+  say(kind === "rest" ? "restInstr" : kind === "measure" ? "measureInstr" : "gapInstr", true);
+  clearInterval(tick);
+  tick = setInterval(() => { phase.left--; renderTimer(); if(phase.left <= 0) endPhase(false); }, 1000);
+}
+function updatePhase(dt){
+  const quiet = micRms() < T.talkRms;
+  setChk("#t-posture", current.visible && current.legs && current.arm);
+  setChk("#t-still", current.visible && current.still);
+  setChk("#t-quiet", quiet);
+  if(phase.kind === "rest"){
+    const bad = !current.visible || !current.still || !quiet;
+    phase.contBad = bad ? phase.contBad + dt : 0;
+    if(phase.contBad > T.restBreakMs){
+      restRestarts++; phase.left = DUR.rest; phase.contBad = 0; renderTimer();
+      $("#t-instr").textContent = t("restRestart"); say("restRestart", true);
+    }
+  } else if(phase.kind === "measure"){
+    const add = (k, cond) => { if(cond) phase.ms[k] = (phase.ms[k] || 0) + dt; };
+    add("frame", !current.visible);
+    add("legshid", current.visible && !current.legsSeen);
+    add("legscross", current.visible && current.legsSeen && !current.legs);
+    add("armhid", current.visible && !current.armSeen);
+    add("armheart", current.visible && current.armSeen && !current.arm);
+    add("moved", current.visible && !current.still);
+    add("talked", !quiet);
+  }
+}
+const REASON = { frame:"rFrame", legshid:"rLegsHid", legscross:"rLegsCross", armhid:"rArmHid",
+  armheart:"rArmHeart", moved:"rMoved", talked:"rTalked", rest:"rRest", gap:"rGap" };
+function judgeWindow(){
+  const ms = phase.ms;
+  const keys = Object.keys(ms).filter(k => ms[k] > T.reasonMs);
+  const talk = ms["talked"] || 0;
+  let postureBad = 0; for(const k in ms){ if(k !== "talked") postureBad += ms[k]; }
+  if(restSkipped) keys.push("rest");
+  if(phase.n === 2 && gapSkipped) keys.push("gap");
+  const valid = postureBad <= T.badLimitMs && talk <= T.talkLimitMs
+             && !restSkipped && !(phase.n === 2 && gapSkipped);
+  return { valid, reasonKeys: valid ? [] : (keys.length ? keys : ["posture"]) };
+}
+function endPhase(skipped){
+  clearInterval(tick);
+  const { kind, n } = phase;
+  if(kind === "rest"){ if(skipped) restSkipped = true; startPhase("measure", 1); }
+  else if(kind === "measure"){ windows[n-1] = judgeWindow(); if(n === 1) startPhase("gap", 1); else toEnter(); }
+  else if(kind === "gap"){ if(skipped) gapSkipped = true; startPhase("measure", 2); }
+}
+
+/* ===================== ENTER + SUMMARY ===================== */
+function toEnter(){ stage = "enter"; show("s-enter"); setStepper(); say("vEnter", true); }
+function saveAll(){
+  const r = [1,2].map(i => ({ sys:+$("#in-sys"+i).value, dia:+$("#in-dia"+i).value, pul:+$("#in-pul"+i).value }));
+  if(r.some(x => !x.sys || !x.dia)){ alert(t("enterNote")); return; }
+  readings = r.map((x, i) => ({ ...x, ...windows[i] }));
+  finish();
+}
+function reasonText(k){ return k === "posture" ? t("rPosture") : t(REASON[k] || k); }
+function finish(){
+  stage = "done"; show("s-done"); setStepper();
+  const tb = $("#log tbody"); tb.innerHTML = "";
+  readings.forEach((r, i) => {
+    const tr = document.createElement("tr");
+    const why = r.valid ? "" : `<span class="why">${(r.reasonKeys||[]).map(reasonText).join(", ")}</span>`;
+    tr.innerHTML = `<td>${i+1}</td><td>${r.sys}/${r.dia}${r.pul ? ` · ${r.pul}` : ""}</td>
+      <td><span class="tag ${r.valid ? "ok" : "bad"}">${r.valid ? t("passed") : t("notPassed")}</span>${why}</td>`;
+    tb.appendChild(tr);
+  });
+  const good = readings.filter(r => r.valid);
+  if(good.length){
+    const as = Math.round(good.reduce((a,r) => a + r.sys, 0) / good.length);
+    const ad = Math.round(good.reduce((a,r) => a + r.dia, 0) / good.length);
+    $("#avg").innerHTML = `<div class="muted">${t("avgLabel")}</div><div class="n">${as}/${ad} <span style="font-size:16px">mmHg</span></div>`;
+  } else {
+    $("#avg").innerHTML = `<div class="muted">${t("noValid")}</div><div class="n">—</div>`;
+  }
+  const notes = [ t("doneCorrect").replace("{g}", good.length).replace("{n}", readings.length) ];
+  if(restRestarts) notes.push(t("doneRestart").replace("{x}", restRestarts));
+  if(!good.length) notes.push(t("doneRetry"));
+  $("#done-note").textContent = notes.join(" ");
+}
+
+/* ===================== screens + stepper ===================== */
+function setStepper(){
+  const order = ["setup","rest","read","done"];
+  const map = { setup:"setup", rest:"rest", measure:"rest", gap:"rest", enter:"read", done:"done", intro:"setup" };
+  const cur = map[stage] || "setup";
+  const ci = order.indexOf(cur);
+  document.querySelectorAll("#stepper .st").forEach(el => {
+    const i = order.indexOf(el.getAttribute("data-step"));
+    el.classList.toggle("on", i === ci);
+    el.classList.toggle("done", i < ci);
+  });
+}
+function show(id){
+  for(const s of ["s-intro","s-setup","s-timer","s-enter","s-done"]) $("#"+s).classList.toggle("hide", s !== id);
+  const cam = (id === "s-setup" || id === "s-timer");
+  $("#camwrap").classList.toggle("hide", !cam);
+  document.querySelector(".wrap").classList.toggle("twocol", cam);
+}
+function resetSession(){
+  clearInterval(tick); phase = null; holdCount = 0;
+  restSkipped = false; gapSkipped = false; restRestarts = 0; windows = []; readings = [];
+  for(const i of [1,2]) for(const f of ["sys","dia","pul"]) $(`#in-${f}${i}`).value = "";
+  stage = "setup"; show("s-setup"); setStepper();
+  if(!frontStream) startFrontCamera().catch(e => { $("#coach").textContent = "Camera error: " + e.message; });  // scanning turned it off
+}
+
+/* ===================== OCR scan ===================== */
+let scanStream = null, ocrWorker = null, scanTarget = 1;
+const scanvid = $("#scanvid"), scanmsg = $("#scanmsg");
+async function openScan(target){
+  scanTarget = target; scanning = true;
+  $("#scan-modal").classList.remove("hide"); scanmsg.textContent = "";
+  if(frontStream){ frontStream.getTracks().forEach(tr => tr.stop()); frontStream = null; }
+  try{
+    scanStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:"environment" } }, audio:false });
+    scanvid.srcObject = scanStream; await scanvid.play();
+  }catch(e){ scanmsg.textContent = t("armSeen"); }
+}
+async function closeScan(){
+  if(scanStream){ scanStream.getTracks().forEach(tr => tr.stop()); scanStream = null; }
+  $("#scan-modal").classList.add("hide"); scanning = false;
+  if(stage === "setup" || stage === "rest" || stage === "measure" || stage === "gap"){ try{ await startFrontCamera(); }catch(e){} }
+}
+async function captureScan(){
+  if(!scanStream){ return; }
+  scanmsg.textContent = "…";
+  const w = scanvid.videoWidth, h = scanvid.videoHeight;
+  const sx = Math.round(w*0.08), sw = Math.round(w*0.84), sy = Math.round(h*0.28), sh = Math.round(h*0.44);
+  const sc = 2, c = document.createElement("canvas"); c.width = sw*sc; c.height = sh*sc;
+  const cx = c.getContext("2d");
+  cx.drawImage(scanvid, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  const img = cx.getImageData(0, 0, c.width, c.height), d = img.data;
+  for(let i = 0; i < d.length; i += 4){ const g = 0.3*d[i]+0.59*d[i+1]+0.11*d[i+2]; const v = g>110?255:0; d[i]=d[i+1]=d[i+2]=v; }
+  cx.putImageData(img, 0, 0);
+  try{
+    if(!ocrWorker){ ocrWorker = await Tesseract.createWorker("eng");
+      await ocrWorker.setParameters({ tessedit_char_whitelist:"0123456789", tessedit_pageseg_mode:"6" }); }
+    const { data } = await ocrWorker.recognize(c);
+    const nums = (data.words || []).filter(wd => /^\d{2,3}$/.test((wd.text||"").trim()))
+      .sort((a,b) => a.bbox.y0 - b.bbox.y0).map(wd => wd.text.trim());
+    if(nums.length){
+      const tg = scanTarget;
+      if(nums[0]) $("#in-sys"+tg).value = nums[0];
+      if(nums[1]) $("#in-dia"+tg).value = nums[1];
+      if(nums[2]) $("#in-pul"+tg).value = nums[2];
+      scanmsg.textContent = nums.slice(0,3).join(" / ");
+      setTimeout(closeScan, 1000);
+    } else { scanmsg.textContent = "—"; }
+  }catch(e){ scanmsg.textContent = "—"; }
+}
+
+/* ===================== wire up ===================== */
+function buildLangMenu(){
+  const sel = $("#lang");
+  LANGS.forEach(l => { const o = document.createElement("option"); o.value = l.code; o.textContent = l.label; sel.appendChild(o); });
+  sel.value = lang;
+  sel.onchange = () => { lang = sel.value; try{ localStorage.setItem("sn_lang", lang); }catch(e){} applyI18n(); };
+}
+buildLangMenu(); applyI18n();
+
+$("#btn-go").onclick = () => {
+  try{ speechSynthesis.speak(new SpeechSynthesisUtterance("")); }catch(e){}
+  stage = "setup"; show("s-setup"); setStepper();
+  init().catch(e => { $("#coach").textContent = "Camera error: " + e.message; });
+};
+$("#btn-start").onclick = () => startPhase("rest", 0);
+$("#t-skip").onclick = () => endPhase(true);
+$("#btn-save").onclick = saveAll;
+$("#btn-again").onclick = resetSession;
+$("#btn-scan1").onclick = () => openScan(1);
+$("#btn-scan2").onclick = () => openScan(2);
+$("#btn-capture").onclick = captureScan;
+$("#btn-scan-close").onclick = closeScan;
+</script>
+</body>
+</html>
