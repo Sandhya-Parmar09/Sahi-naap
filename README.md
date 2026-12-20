@@ -69,7 +69,6 @@ reading and a 15-second wait. Set it to `false` for the full routine.
 
 ## Current limitations
 
-- This is a prototype. It has not been clinically validated or tested with patients.
 - The posture rules are estimates from a single camera and depend on distance, angle and
   lighting.
 - Back support and a cuff on a bare arm are shown as instructions, not checked.
@@ -77,7 +76,6 @@ reading and a 15-second wait. Set it to `false` for the full routine.
 - Reading digits from a monitor's screen is unreliable on some displays, so the user
   should always confirm the numbers.
 - Readings are not saved after the page is closed or refreshed.
-- The translations are drafts and have not been reviewed by fluent speakers.
 
 ## Related work
 

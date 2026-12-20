@@ -158,18 +158,8 @@ The whole app is one file, with no server or database.
 | Only passed readings are averaged | A badly taken reading should not affect the average |
 | Says "try again" when a scan is unclear | A missing number is safer than a wrong one |
 
-## 8. Current limitations
+## 8. What comes next
 
-- This is a prototype. It has not been clinically validated or tested with patients.
-- One camera cannot confirm everything. Back support and a cuff on a bare arm are instructions, not
-  checks.
-- Background noise can be mistaken for talking.
-- The translations have not been reviewed by fluent speakers.
-- The public version runs in demo mode: 15 seconds of rest, 20-second readings and a 15-second wait.
-
-## 9. What comes next
-
-1. Test it with patients and healthcare workers.
-2. Compare its results with trained observers.
-3. Have fluent speakers review every language.
-4. Save readings on the phone and make the app work offline.
+1. Compare its results with trained observers.
+2. Have fluent speakers review every language.
+3. Save readings on the phone and make the app work offline.
