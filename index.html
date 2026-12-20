@@ -855,7 +855,7 @@ function finish(){
 /* ===================== screens + stepper ===================== */
 function setStepper(){
   const order = ["setup","rest","read","done"];
-  const map = { setup:"setup", rest:"rest", measure:"rest", gap:"rest", enter:"read", done:"done", intro:"setup" };
+  const map = { setup:"setup", rest:"rest", measure:"read", gap:"read", enter:"read", done:"done", intro:"setup" };
   const cur = map[stage] || "setup";
   const ci = order.indexOf(cur);
   document.querySelectorAll("#stepper .st").forEach(el => {

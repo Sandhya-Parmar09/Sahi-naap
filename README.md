@@ -1,5 +1,7 @@
 # Sahi Naap
 
+**Live demo:** https://sandhya-parmar09.github.io/Sahi-naap/ · **[Design document](docs/DESIGN.md)**
+
 **A camera and voice coach for correct home blood-pressure (BP) measurement.**
 
 "Sahi naap" means "correct measurement" in Hindi.
@@ -28,6 +30,18 @@ were taken correctly. It does not measure blood pressure, diagnose, or advise on
    the average of the passed readings only.
 
 The interface is available in English, Hindi, Marathi, Bengali, Tamil and Telugu.
+
+## Design: the app in pictures
+
+| 1. Set up | 2. Rest | 3. Two readings | 4. Doctor summary |
+|---|---|---|---|
+| <img src="docs/images/setup-wrong.png" width="200" alt="Legs crossed: the check is red and the button is off"> | <img src="docs/images/rest.png" width="200" alt="Rest timer"> | <img src="docs/images/reading.png" width="200" alt="Reading 1 in progress"> | <img src="docs/images/summary.png" width="200" alt="One reading passed and one not passed"> |
+| The camera finds crossed legs, so the app won't continue | Moving or talking starts the rest again | Posture, movement and talking are checked | Each reading passes or fails, with the reason |
+
+These are real app screens, with a drawing in place of a person and example numbers.
+
+**[Read the full design document](docs/DESIGN.md)** for every step, how a reading is judged, and how
+the app works.
 
 ## How it works
 
