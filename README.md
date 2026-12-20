@@ -35,7 +35,7 @@ The interface is available in English, Hindi, Marathi, Bengali, Tamil and Telugu
 |---|---|
 | Posture and stillness | MediaPipe Pose Landmarker (lite), with geometric rules on the body points |
 | Talking | Microphone loudness, using the Web Audio API |
-| Reading the monitor's screen | Tesseract.js |
+| Reading the monitor's screen | A seven-segment digit reader written for this app, with Tesseract.js as a backup |
 | Voice guidance | The browser's built-in speech synthesis |
 
 The app is a single `index.html` file with no server or database. Camera frames are
