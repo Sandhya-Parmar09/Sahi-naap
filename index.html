@@ -566,14 +566,14 @@ const DUR = DEMO ? { rest:15, measure:20, gap:15 } : { rest:300, measure:45, gap
 
 /* ===================== posture thresholds (tune on a phone) ===================== */
 const T = {
-  vis:0.5, legsRatio:0.55, armBand:0.20, stillEps:0.02, holdFrames:18, talkRms:0.08,
-  restBreakMs:3000, reasonMs:700, badLimitMs:1500, talkLimitMs:800,
+  vis:0.5, visWrist:0.35, legsRatio:0.5, armHigh:0.15, armLow:0.82, moveLimit:0.10, limbLimit:0.20, holdMs:1500, talkRms:0.08,
+  restBreakMs:3000, reasonMs:700, badLimitMs:1500, talkLimitMs:800, startGraceMs:5000,
 };
 
 const $ = s => document.querySelector(s);
 const RING_C = 2 * Math.PI * 54;   // circumference of the countdown ring
 const video = $("#video"), ovl = $("#ovl"), octx = ovl.getContext("2d");
-let pose = null, lastLm = null, moveAvg = 1, holdCount = 0;
+let pose = null, heldMs = 0;
 let current = { visible:false, legs:false, arm:false, still:false, legsSeen:false, armSeen:false };
 let stage = "intro", phase = null, tick = null, scanning = false;
 let restSkipped = false, gapSkipped = false, restRestarts = 0;
@@ -666,31 +666,35 @@ async function init(){
 }
 function dist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
 
-function evaluate(lm){
-  const L = i => lm[i];
-  const vok = [11,12,23,24].every(i => (L(i).visibility ?? 1) > T.vis);
-  if(!vok) return { visible:false, legs:false, arm:false, still:false, legsSeen:false, armSeen:false };
-  const hipGap = Math.abs(L(23).x - L(24).x) || 0.0001;
-  const ankGap = Math.abs(L(27).x - L(28).x);
-  const legsSeen = (L(27).visibility ?? 1) > T.vis && (L(28).visibility ?? 1) > T.vis;
-  const legs = legsSeen && (ankGap >= T.legsRatio * hipGap);
-  const shoulderY = (L(11).y + L(12).y) / 2;
-  const hipY = (L(23).y + L(24).y) / 2;
-  const heartY = (shoulderY + hipY) / 2;
-  const w15 = (L(15).visibility ?? 1) > T.vis, w16 = (L(16).visibility ?? 1) > T.vis;
-  const armSeen = w15 || w16;
-  let wristY = 1;
-  if(w15) wristY = Math.min(wristY, L(15).y);
-  if(w16) wristY = Math.min(wristY, L(16).y);
-  const arm = armSeen && wristY > shoulderY - 0.03 && wristY < heartY + T.armBand;
-  let still = true;
-  if(lastLm){
-    let s = 0; const core = [0,11,12,15,16,23,24];
-    for(const i of core) s += dist(L(i), lastLm[i]);
-    moveAvg = moveAvg*0.6 + (s/core.length)*0.4;
-    still = moveAvg < T.stillEps;
-  }
-  lastLm = lm.map(p => ({ x:p.x, y:p.y }));
+const NOTHING = { visible:false, legs:false, arm:false, still:false, legsSeen:false, armSeen:false };
+let track = [];                                          // recent smoothed positions, for the stillness check
+function evaluate(lm, now){
+  // All distances are measured against the person's own torso, so they hold at any distance from the phone.
+  const ar = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 0.75;
+  const P = i => ({ x:lm[i].x*ar, y:lm[i].y });
+  const seen = (i, min = T.vis) => (lm[i].visibility ?? 1) > min && lm[i].x > 0 && lm[i].x < 1 && lm[i].y > 0 && lm[i].y < 1;
+  if(![0,11,12,23,24].every(i => seen(i))){ track = []; return { ...NOTHING }; }
+  const mid = (a,b) => ({ x:(P(a).x+P(b).x)/2, y:(P(a).y+P(b).y)/2 });
+  const sh = mid(11,12), hip = mid(23,24), torso = Math.max(dist(sh,hip), 0.02);
+
+  // legs: knees and ankles must be in view, on their own sides, with both feet at about the same height
+  const legsSeen = [25,26,27,28].every(i => seen(i));
+  const side = Math.sign(P(23).x - P(24).x) || 1, hipW = Math.max(Math.abs(P(23).x - P(24).x), torso*0.25);
+  const shin = Math.max(dist(P(25),P(27)), dist(P(26),P(28)));
+  const legs = legsSeen && (P(25).x-P(26).x)*side > hipW*T.legsRatio && (P(27).x-P(28).x)*side > hipW*T.legsRatio
+            && Math.abs(P(27).y-P(28).y) < shin*0.3;
+
+  // arm: one wrist resting between chest and waist. Lower is the lap or hanging down; higher is raised.
+  const wrists = [15,16].filter(i => seen(i, T.visWrist)), armSeen = wrists.length > 0;
+  const arm = wrists.some(i => { const k = (P(i).y - sh.y)/torso; return k > T.armHigh && k < T.armLow; });
+
+  // still: no body point may travel more than a small part of torso length within the last 0.8 s
+  const prev = track[track.length-1], k = prev ? 1 - Math.exp(-(now - prev.t)/120) : 1, pts = {};
+  for(const i of [0,11,12,13,14,15,16,25,26]) if(seen(i)){
+    const q = P(i), o = prev && prev.pts[i]; pts[i] = o ? { x:o.x+(q.x-o.x)*k, y:o.y+(q.y-o.y)*k } : q; }
+  track.push({ t:now, pts }); while(track[1] && track[1].t <= now - 800) track.shift();   // keeps enough history on slow phones
+  const steady = Object.keys(pts).every(i => track.every(f => !f.pts[i] || dist(f.pts[i],pts[i]) < torso*(i > 12 ? T.limbLimit : T.moveLimit)));   // the model wobbles more on arms and knees
+  const still = steady && now - track[0].t > 500;
   return { visible:true, legs, arm, still, legsSeen, armSeen };
 }
 function draw(lm){
@@ -709,8 +713,9 @@ function loop(){
       const res = pose.detectForVideo(video, now);
       const lm = res.landmarks && res.landmarks[0];
       draw(lm);
-      current = lm ? evaluate(lm) : { visible:false, legs:false, arm:false, still:false, legsSeen:false, armSeen:false };
-      if(stage === "setup") updateSetup();
+      if(!lm) track = [];
+      current = lm ? evaluate(lm, now) : { ...NOTHING };
+      if(stage === "setup") updateSetup(dt);
       else if(stage === "rest" || stage === "measure" || stage === "gap") updatePhase(dt);
     }catch(e){}
   }
@@ -728,14 +733,14 @@ function coachKey(c){
   if(!c.still) return "still";
   return "good";
 }
-function updateSetup(){
+function updateSetup(dt){
   setChk("#c-visible", current.visible); setChk("#c-legs", current.legs);
   setChk("#c-arm", current.arm);         setChk("#c-still", current.still);
   const all = current.visible && current.legs && current.arm && current.still;
-  holdCount = all ? holdCount + 1 : 0;
+  heldMs = all ? heldMs + dt : 0;
   const key = coachKey(current);
   if(all){
-    const left = Math.max(0, Math.ceil((T.holdFrames - holdCount) / 12));
+    const left = Math.max(0, Math.ceil((T.holdMs - heldMs) / 750));
     lastCoach = left > 0 ? `${t("startingIn")} ${left}…` : t("good");
     say("good");
   } else {
@@ -743,7 +748,7 @@ function updateSetup(){
   }
   $("#coach").textContent = lastCoach;
   $("#btn-start").disabled = !all;
-  if(holdCount >= T.holdFrames) startPhase("rest", 0);
+  if(heldMs >= T.holdMs) startPhase("rest", 0);
 }
 
 /* ===================== TIMED PHASES ===================== */
@@ -762,7 +767,7 @@ function setPhaseTexts(){
 }
 function startPhase(kind, n){
   stage = kind;
-  phase = { kind, n, left:DUR[kind], total:DUR[kind], contBad:0, ms:{} };
+  phase = { kind, n, left:DUR[kind], total:DUR[kind], contBad:0, ms:{}, elapsed:0 };
   setPhaseTexts(); show("s-timer"); renderTimer(); setStepper();
   say(kind === "rest" ? "restInstr" : kind === "measure" ? "measureInstr" : "gapInstr", true);
   clearInterval(tick);
@@ -781,6 +786,8 @@ function updatePhase(dt){
       $("#t-instr").textContent = t("restRestart"); say("restRestart", true);
     }
   } else if(phase.kind === "measure"){
+    phase.elapsed += dt;
+    if(phase.elapsed < T.startGraceMs) return;            // time to reach over and press START on the monitor
     const add = (k, cond) => { if(cond) phase.ms[k] = (phase.ms[k] || 0) + dt; };
     add("frame", !current.visible);
     add("legshid", current.visible && !current.legsSeen);
@@ -864,7 +871,7 @@ function show(id){
   document.querySelector(".wrap").classList.toggle("twocol", cam);
 }
 function resetSession(){
-  clearInterval(tick); phase = null; holdCount = 0;
+  clearInterval(tick); phase = null; heldMs = 0; track = [];
   restSkipped = false; gapSkipped = false; restRestarts = 0; windows = []; readings = [];
   for(const i of [1,2]) for(const f of ["sys","dia","pul"]) $(`#in-${f}${i}`).value = "";
   stage = "setup"; show("s-setup"); setStepper();
