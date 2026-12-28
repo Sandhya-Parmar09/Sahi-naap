@@ -1,89 +1,72 @@
 # Sahi Naap
 
-**Live demo:** https://sandhya-parmar09.github.io/Sahi-naap/ · **[Design document](docs/DESIGN.md)**
+**Home blood pressure readings your doctor can use.**
+[Open the app](https://sandhya-parmar09.github.io/Sahi-naap/) · [Design document](docs/DESIGN.md)
 
-**A camera and voice coach for correct home blood-pressure (BP) measurement.**
+<img src="docs/images/crossed.png" width="230" alt="The app notices crossed legs during a reading"> <img src="docs/images/result.png" width="230" alt="Result: one reading correct, one not correct, with the reason"> <img src="docs/images/history.png" width="230" alt="Seven-day average and history"> <img src="docs/images/report-hindi.png" width="230" alt="Doctor's report in Hindi">
 
-"Sahi naap" means "correct measurement" in Hindi.
+*Real app screens, with a drawing in place of a person and example numbers.*
 
 ## The problem
 
-Home BP readings are used to diagnose and manage hypertension, but they are often taken
-incorrectly, and the monitor cannot tell. In a 2024 study in Ludhiana, 90.7% of 236
-patients who measured at home skipped the five-minute rest, and only 3% averaged two
-readings (Indian Heart Journal 2024;76(6):398–404).
+Doctors use home readings to diagnose and manage high blood pressure. But talking, crossed legs, a
+low arm or skipping the rest can all push the number up, and the monitor cannot tell. In a 2024
+study in Ludhiana, 90.7% of 236 patients who measured at home skipped the five-minute rest, and only
+3% averaged two readings (Indian Heart Journal 2024;76(6):398–404).
+
+"Sahi naap" means "correct measurement" in Hindi. The app watches **how** a reading is taken with the
+person's own monitor, and says which readings were taken correctly.
 
 ## What it does
 
-The user's own monitor measures blood pressure. Sahi Naap checks **how** the reading is
-taken and marks each one as *passed* or *not passed*, so a doctor can see which readings
-were taken correctly. It does not measure blood pressure, diagnose, or advise on medicines.
+- **Guides the whole routine by voice:** posture, five minutes of rest, and two readings a minute apart.
+- **Checks with the camera and microphone:** legs, the arm wearing the cuff, movement and talking.
+- **Explains every problem,** in large text that can be read from two metres away.
+- **Scans the monitor's screen,** or lets you type the numbers.
+- **Keeps a history** for each family member, and averages only the correct readings.
+- **Makes a report for the doctor** to print, save as PDF, share or open as a spreadsheet.
+- **Works offline** after the first measurement, and can be added to the home screen.
+- **Speaks six languages:** English, Hindi, Marathi, Bengali, Tamil and Telugu.
 
-1. **Set up:** the camera checks that the person is in frame, legs uncrossed, arm near
-   heart level, and sitting still. A voice explains what to fix.
-2. **Rest:** a five-minute timer that restarts if the person moves, talks or leaves the
-   frame for more than three seconds.
-3. **Two readings, one minute apart:** posture, stillness and talking are checked during
-   each one.
-4. **Enter the numbers:** typed, or scanned from the monitor's screen and then confirmed.
-5. **Doctor summary:** each reading with its result and the reason it did not pass, plus
-   the average of the passed readings only.
+A **practice** mode with short timers teaches the steps without a monitor and saves nothing.
 
-The interface is available in English, Hindi, Marathi, Bengali, Tamil and Telugu.
+## Privacy
 
-## Design: the app in pictures
+Video and sound are processed in the browser and never leave the phone. There is no server, account or
+tracking. Measurements are saved only in that browser, and one button deletes them all.
 
-| 1. Set up | 2. Rest | 3. Two readings | 4. Doctor summary |
-|---|---|---|---|
-| <img src="docs/images/setup-wrong.png" width="200" alt="Legs crossed: the check is red and the button is off"> | <img src="docs/images/rest.png" width="200" alt="Rest timer"> | <img src="docs/images/reading.png" width="200" alt="Reading 1 in progress"> | <img src="docs/images/summary.png" width="200" alt="One reading passed and one not passed"> |
-| The camera finds crossed legs, so the app won't continue | Moving or talking starts the rest again | Posture, movement and talking are checked | Each reading passes or fails, with the reason |
+## Please note
 
-These are real app screens, with a drawing in place of a person and example numbers.
+Sahi Naap does not measure blood pressure, diagnose, or replace medical advice. It has not been
+clinically validated. One camera cannot see everything: a supported back and a cuff on bare skin are
+instructions, not checks. The translations still need review by fluent speakers.
 
-**[Read the full design document](docs/DESIGN.md)** for every step, how a reading is judged, and how
-the app works.
+## Run it on your computer
 
-## How it works
+```
+npm start        # needs Python 3, then open http://localhost:8000 in Chrome
+npm test         # needs Node.js 20 or newer
+```
 
-| Part | Technology |
+There is nothing to install or build.
+
+## Where things are
+
+| File | What it does |
 |---|---|
-| Posture and stillness | MediaPipe Pose Landmarker (lite), with geometric rules on the body points |
-| Talking | Microphone loudness, using the Web Audio API |
-| Reading the monitor's screen | A seven-segment digit reader written for this app, with Tesseract.js as a backup |
-| Voice guidance | The browser's built-in speech synthesis |
+| `js/checks.js` | Posture and stillness rules |
+| `js/talk.js` | Tells talking apart from a steady pump or fan |
+| `js/session.js` | The routine, and what makes a reading correct |
+| `js/segments.js` | Reads the digits on a monitor's screen |
+| `js/store.js` | History, averages and spreadsheet export |
+| `js/i18n.js` | All words, in six languages |
+| `js/devices.js`, `js/chart.js`, `js/app.js` | Camera and voice, drawings, screens |
+| `sw.js` | Offline use |
+| `tests/` | Automated tests for the rules |
 
-The app is a single `index.html` file with no server or database. Camera frames are
-processed in the browser, and the app does not upload video, audio or readings.
+## Open source used
 
-## Run locally
+- [MediaPipe](https://github.com/google-ai-edge/mediapipe) by Google, Apache License 2.0
+- [Anek](https://github.com/EkType/Anek) typeface by Ek Type, SIL Open Font License 1.1
 
-```
-python3 -m http.server 8000
-```
-
-Open `http://localhost:8000` in Chrome and allow the camera and microphone. An internet
-connection is needed to load the models and libraries.
-
-`DEMO = true` in `index.html` shortens the timers to 15 seconds of rest, a 20-second
-reading and a 15-second wait. Set it to `false` for the full routine.
-
-## Current limitations
-
-- The posture rules are estimates from a single camera and depend on distance, angle and
-  lighting.
-- Back support and a cuff on a bare arm are shown as instructions, not checked.
-- Talking is judged by loudness, so background noise can affect it.
-- Reading digits from a monitor's screen is unreliable on some displays, so the user
-  should always confirm the numbers.
-- Readings are not saved after the page is closed or refreshed.
-
-## Related work
-
-UCSF's Coach-BP preprint (2026) scored BP technique from clinic video. We did not find a
-released phone app that checks technique at home and attaches the result to each reading.
-
-## Open source credits
-
-- [MediaPipe](https://github.com/google-ai-edge/mediapipe) by Google: pose detection
-- [Tesseract.js](https://github.com/naptha/tesseract.js): text recognition
-- [Public Sans](https://github.com/uswds/public-sans): typeface
+Licences are in the `vendor` folder.

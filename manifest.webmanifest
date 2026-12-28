@@ -1,0 +1,9 @@
+{
+  "name": "Sahi Naap", "short_name": "Sahi Naap", "description": "Correct home blood pressure",
+  "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#e9ecef", "theme_color": "#e9ecef",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
